@@ -73,6 +73,10 @@ ENV_CASOS = {
     "TZ": TZ,
     "CASOS_RUN_ID": "{{ run_id }}",
     "CASOS_CONFIG_JSON": "{{ (dag_run.conf or {}) | tojson }}",
+    # Trava de frescor da Gold: com "true" a execucao falha se a ultima semana com
+    # casos estiver mais defasada que o limite (dias); com "false" so avisa no log.
+    "CASOS_EXIGIR_FRESCOR": os.getenv("DENGUE_CASOS_EXIGIR_FRESCOR", "false"),
+    "CASOS_LIMITE_DEFASAGEM_DIAS": os.getenv("DENGUE_CASOS_LIMITE_DEFASAGEM_DIAS", "28"),
 }
 
 DEFAULT_ARGS = {

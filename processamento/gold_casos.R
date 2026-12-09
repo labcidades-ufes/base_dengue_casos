@@ -160,6 +160,19 @@ cat("GOLD_CASOS_LINHAS: casos_semanal=", nrow(semanal), " qualidade=", nrow(qual
 cat("GOLD_CASOS_PERIODO: ", format(min(est$data_inicio_se)), " a ", format(max(est$data_inicio_se)),
     " | municipios=", length(unique(semanal$geocodigo[semanal$nivel == "municipio"])), "\n", sep = "")
 
+# ---- Trava de frescor -------------------------------------------------------
+frescor <- gc_avaliar_defasagem(est, limite_dias = suppressWarnings(
+  as.integer(Sys.getenv("CASOS_LIMITE_DEFASAGEM_DIAS", "28"))))
+cat("GATE_FRESCOR_CASOS: ultima semana com casos ", format(frescor$ultima_semana),
+    " | defasagem ", frescor$defasagem_dias, " dias (limite ", frescor$limite_dias, ")\n", sep = "")
+if (isTRUE(frescor$excede)) {
+  aviso_frescor <- sprintf("a ultima semana com casos no estado e %s (defasagem de %s dias, limite %d); conferir a coleta do InfoDengue/SINAN.",
+                           format(frescor$ultima_semana), frescor$defasagem_dias, frescor$limite_dias)
+  if (tolower(Sys.getenv("CASOS_EXIGIR_FRESCOR", "false")) %in% c("true", "1", "yes"))
+    stop("GATE_FRESCOR_CASOS: ", aviso_frescor)
+  cat("ALERTA_FRESCOR_CASOS: ", aviso_frescor, "\n", sep = "")
+}
+
 # ---- Escrita e publicacao ---------------------------------------------------
 tmp <- tempfile("gold_casos_"); dir.create(tmp)
 gravar <- function(df, nome) {

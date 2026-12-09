@@ -151,3 +151,19 @@ gc_aplicar_lacunas <- function(mun, datas) {
   mun$fonte_casos[i] <- "lacuna_infodengue"
   mun
 }
+
+
+# Trava de frescor: dias entre a ultima semana COM casos no estado e a data de referencia.
+# A fonte (InfoDengue/SINAN) tem defasagem normal de algumas semanas; defasagem acima do
+# limite indica que a coleta parou de trazer semanas novas. Devolve o balanco; quem chama
+# decide se so avisa ou interrompe.
+gc_avaliar_defasagem <- function(est, hoje = Sys.Date(), limite_dias = 28L) {
+  com_casos <- est$data_inicio_se[!is.na(est$casos)]
+  if (!length(com_casos)) return(list(ultima_semana = as.Date(NA), defasagem_dias = NA_integer_,
+                                      limite_dias = as.integer(limite_dias), excede = TRUE))
+  ultima <- max(com_casos)
+  # a semana vai de domingo a sabado: o dado dela so existe completo 6 dias depois do inicio
+  defasagem <- as.integer(as.Date(hoje) - (ultima + 6L))
+  list(ultima_semana = ultima, defasagem_dias = defasagem,
+       limite_dias = as.integer(limite_dias), excede = defasagem > limite_dias)
+}

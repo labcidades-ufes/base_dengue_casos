@@ -68,6 +68,12 @@ anos cujo arquivo mudou. Disparo manual aceita, em `dag_run.conf`:
   dado, nunca zero. A coluna `fonte_casos` diz de onde vem cada semana.
 - Semana epidemiológica de domingo a sábado; a semana 1 contém o dia 4 de janeiro.
 
+## Trava de frescor
+
+A Gold registra `GATE_FRESCOR_CASOS` (última semana com casos no estado e defasagem em dias, contada
+a partir do fim da semana epidemiológica). Acima de `DENGUE_CASOS_LIMITE_DEFASAGEM_DIAS` (padrão 28)
+imprime `ALERTA_FRESCOR_CASOS`; com `DENGUE_CASOS_EXIGIR_FRESCOR=true` a execução falha.
+
 ## Instalação no datalake
 
 Repositório próprio, registrado como submódulo em `dags/base_dengue_casos`. Contexto de build na

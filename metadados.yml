@@ -242,3 +242,8 @@ historico:
   descricao: Separação de base_dengue_casos em base_dengue_trends e base_dengue_casos (esta). Prefixos
     MinIO, DAG, imagens e scripts renomeados; imagem de coleta sem navegador; Gold de casos passa a conter
     só casos. Dados existentes copiados para os novos prefixos, sem apagar os antigos.
+- data: '2026-12-09'
+  tipo: mudanca
+  descricao: Trava de frescor na Gold de casos (GATE_FRESCOR_CASOS, dias entre a última semana com casos
+    e a data de execução, com alerta acima de 28 dias, e falha opcional por variável de ambiente). Os
+    prefixos antigos base_dengue/ saem do MinIO com o script de limpeza de base_dengue_trends.

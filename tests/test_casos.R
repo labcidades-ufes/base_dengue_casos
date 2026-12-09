@@ -62,4 +62,12 @@ ok(f[8] == "pico", "pico no topo")
 ok(f[5] == "subida" && f[11] == "queda", "subida e queda")
 ok(f[1] == "baixa" || is.na(f[1]), "base baixa")
 
+# Trava de frescor: a semana de domingo a sabado so fecha 6 dias depois do inicio.
+est_f <- data.frame(data_inicio_se = as.Date("2026-11-01") + 7 * (0:3), casos = c(5, 4, 3, NA))
+f1 <- gc_avaliar_defasagem(est_f, hoje = as.Date("2026-12-09"), limite_dias = 28L)
+ok(f1$ultima_semana == as.Date("2026-11-15") && f1$defasagem_dias == 18L && !f1$excede, "frescor dentro do limite")
+f2 <- gc_avaliar_defasagem(est_f, hoje = as.Date("2027-01-15"), limite_dias = 28L)
+ok(f2$defasagem_dias == 55L && f2$excede, "frescor acima do limite")
+ok(gc_avaliar_defasagem(data.frame(data_inicio_se = as.Date("2026-11-01"), casos = NA_real_))$excede, "sem casos excede")
+
 cat("TESTES_CASOS_OK\n")
