@@ -10,8 +10,6 @@ curador:
   nome: Maycon Ricardo Carneiro Brendler
   contato: maycon.brendler@edu.ufes.br
   designado_em: '2026-09-23'
-  status: curador responsável pela migração e pela operação da base; contato e data da designação informados
-    por ele em 09/12/2026; confirmação formal do gestor do datalake pendente.
 estado: homologacao
 criticidade: exploratoria
 fonte:
@@ -20,8 +18,11 @@ fonte:
   forma_de_obtencao: 'InfoDengue: API pública, um CSV por município (78), de 2011-01-02 em diante. SINAN:
     download do zip nacional de cada ano (2011 em diante), com novo download só quando tamanho ou data
     de modificação mudam no servidor.'
-  condicoes_de_uso: 'InfoDengue: pendente conferência dos termos de uso e de citação. SINAN: dados públicos
-    anonimizados, filtrados por residência no ES; pendente conferência dos termos de redistribuição.'
+  condicoes_de_uso: 'InfoDengue: não foi localizada página de termos nem licença dos dados (consulta em
+    09/12/2026); o código do portal é GPL-3.0, o que não cobre os dados. Citar InfoDengue (Fiocruz e FGV
+    EMAp) e consultar alerta_dengue@fiocruz.br sobre redistribuição. SINAN: o Ministério da Saúde divulga os
+    dados de arboviroses de forma aberta e anonimizada pelo OpenDataSUS; a licença específica do conjunto não
+    foi confirmada. Citar Ministério da Saúde/SVSA, Sinan. Dados filtrados por residência no ES.'
 periodicidade:
   fonte: Atualização contínua; o InfoDengue revisa as semanas recentes
   coleta: 17 6 * * 1
