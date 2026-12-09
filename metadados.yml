@@ -5,7 +5,7 @@ descricao: 'Casos de dengue no Espírito Santo por município e semana epidemiol
   fontes: casos semanais do InfoDengue e casos prováveis do SINAN (microdados do Ministério da Saúde,
   por município de residência). Preserva os arquivos de origem na Bronze, padroniza em Parquet na Silver
   e publica uma Gold de casos semanais (estado e municípios, com a fonte de cada semana). A comparação
-  com as buscas do Google Trends será feita no painel_dengue, em etapa posterior.'
+  com as buscas do Google Trends é feita na base painel_dengue.'
 curador:
   nome: Maycon Ricardo Carneiro Brendler
   contato: null
@@ -160,7 +160,7 @@ dependencias:
   consome:
   - base_municipios_brasil
   consumida_por:
-  - painel_dengue (futuro)
+  - painel_dengue
   infraestrutura:
   - Airflow com provider Docker e socket do daemon
   - Imagem base utils-r_duckdb versionada
@@ -212,7 +212,7 @@ limitacoes_conhecidas:
 - A referência municipal usa a cópia local controle/municipios_ibge.csv (78 municípios com código IBGE);
   após a entrega passa a consumir a Silver da base_municipios_brasil.
 - Base separada de base_dengue_trends em 08/12/2026. Casos reais não dependem do Google Trends; a comparação
-  entre as duas séries será feita no painel_dengue.
+  entre as duas séries é feita no painel_dengue.
 historico:
 - data: '2026-11-24'
   tipo: ampliacao_de_fontes

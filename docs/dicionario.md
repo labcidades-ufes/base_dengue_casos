@@ -13,7 +13,7 @@
 | Processamento | R e DuckDB |
 | Armazenamento | MinIO |
 | Camadas | Bronze, Silver e Gold |
-| Base irma | `base_dengue_trends` (buscas); a comparacao entre as duas fica no `painel_dengue`, etapa posterior |
+| Base irma | `base_dengue_trends` (buscas); a comparacao entre as duas fica no `painel_dengue` |
 | Situacao | Homologacao |
 | Historico | A partir de 2011 (mesmo inicio do Trends) |
 
@@ -96,7 +96,7 @@ e o arquivo de 2020 cobre poucos municipios.
 Publicada em `gold/base_dengue_casos/casos/ES/execucao=<id>/{casos_semanal, qualidade_casos}.parquet`
 com `_SUCCESS.json` gravado por ultimo, e copias planas
 `gold/base_dengue_casos/casos_<conteudo>_<AAAAMMDD>.parquet` com `ultima_versao.json` (lido pelo
-futuro painel_dengue). Usa a Silver mais recente do InfoDengue e a mais recente de cada ano do SINAN.
+painel_dengue). Usa a Silver mais recente do InfoDengue e a mais recente de cada ano do SINAN.
 Metodologia `casos_semanal_v1`, em `processamento/metodologia_casos.R`.
 
 Regras: casos do InfoDengue de 2011 em diante; SINAN (notificacoes) em 2021 e nas semanas sem

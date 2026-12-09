@@ -4,7 +4,7 @@
 
 Base LabCidades com os **casos de dengue no Espírito Santo por município e semana
 epidemiológica**, desde 2011, a partir de duas fontes. A comparação com as buscas do Google será feita
-no `painel_dengue`, em etapa posterior, que consome a Gold desta base e a da irmã [`base_dengue_trends`](../base_dengue_trends).
+na base [`painel_dengue`](../painel_dengue), que consome a Gold desta base e a da irmã [`base_dengue_trends`](../base_dengue_trends).
 
 | Fonte | O que é | Cobertura |
 |---|---|---|
@@ -39,7 +39,7 @@ silver/base_dengue_casos/sinan/ES/ano=<AAAA>/execucao=<id>/{casos_semanais, qual
 gold/base_dengue_casos/casos/ES/execucao=<id>/{casos_semanal, qualidade_casos}.parquet + _SUCCESS.json
 ```
 
-Silver e Gold também têm cópia plana (G-6.3) com `ultima_versao.json`; é por ele que o futuro
+Silver e Gold também têm cópia plana (G-6.3) com `ultima_versao.json`; é por ele que o
 `painel_dengue` encontra o `casos_semanal` mais recente. O SINAN só é baixado de novo quando tamanho ou
 data de modificação mudam no servidor.
 
