@@ -1,6 +1,6 @@
 # base_dengue_casos
 
-**Estado:** homologação · **Criticidade:** exploratória · **Curador:** Maycon Ricardo Carneiro Brendler (contato e data de designação a registrar pelo gestor do datalake)
+**Estado:** homologação · **Criticidade:** exploratória · **Curador:** Maycon Ricardo Carneiro Brendler (maycon.brendler@edu.ufes.br; designado em 23/09/2026, confirmação formal do gestor do datalake pendente)
 
 Base LabCidades com os **casos de dengue no Espírito Santo por município e semana
 epidemiológica**, desde 2011, a partir de duas fontes. A comparação com as buscas do Google será feita
