@@ -17,6 +17,7 @@ base_dengue_casos/
 ├── coleta/               # Dockerfile (leve, sem navegador) + coleta_casos.R
 ├── pre_processamento/    # Dockerfile + pre_processamento_casos.R
 ├── processamento/        # Dockerfile + gold_casos.R, metodologia_casos.R
+├── exportacao/           # Dockerfile + exportacao.R: Gold -> CSV e XLSX em dataviz/base_dengue_casos/
 ├── controle/             # acesso MinIO e municipios_ibge.csv (78 municípios)
 ├── docs/                 # dicionário, cobertura e pendências
 ├── tests/                # regressões e diagnósticos

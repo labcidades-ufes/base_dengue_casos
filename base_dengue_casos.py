@@ -117,6 +117,8 @@ with DAG(
     coleta = tarefa("coleta_casos", "coleta", 6)
     pre_processamento = tarefa("pre_processamento_casos", "pre_processamento", 6)
     processamento = tarefa("processamento_casos", "processamento", 6)
+    # Reformata a Gold (CSV e XLSX em dataviz/base_dengue_casos/); nao calcula nada.
+    exportacao = tarefa("exportacao_casos", "exportacao", 1)
 
     # Padrao do dag_template do datalake.
-    coleta >> pre_processamento >> processamento
+    coleta >> pre_processamento >> processamento >> exportacao
