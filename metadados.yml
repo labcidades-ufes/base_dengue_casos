@@ -1,0 +1,244 @@
+# Ficha conforme wiki/Ficha-da-Base.md do datalake fornecido.
+# Curador com contato e data de designação ainda a registrar; não equivale a admissão em produção.
+identificador: base_dengue_casos
+descricao: 'Casos de dengue no Espírito Santo por município e semana epidemiológica, a partir de duas
+  fontes: casos semanais do InfoDengue e casos prováveis do SINAN (microdados do Ministério da Saúde,
+  por município de residência). Preserva os arquivos de origem na Bronze, padroniza em Parquet na Silver
+  e publica uma Gold de casos semanais (estado e municípios, com a fonte de cada semana). A comparação
+  com as buscas do Google Trends será feita no painel_dengue, em etapa posterior.'
+curador:
+  nome: Maycon Ricardo Carneiro Brendler
+  contato: null
+  designado_em: null
+  status: nome preenchido como responsável de fato pela migração e pela operação da base; contato institucional
+    e data da designação formal pendentes de registro pelo gestor do datalake. Se a curadoria couber ao
+    autor da metodologia, trocar o nome aqui e no owner da DAG.
+estado: homologacao
+criticidade: exploratoria
+fonte:
+  origem: InfoDengue (API alertcity, casos por município); SINAN (microdados DENGBR, Ministério da Saúde)
+  endereco: https://info.dengue.mat.br/api/alertcity ; https://s3.sa-east-1.amazonaws.com/ckan.saude.gov.br/SINAN/Dengue/csv/
+  forma_de_obtencao: 'InfoDengue: API pública, um CSV por município (78), de 2011-01-02 em diante. SINAN:
+    download do zip nacional de cada ano (2011 em diante), com novo download só quando tamanho ou data
+    de modificação mudam no servidor.'
+  condicoes_de_uso: 'InfoDengue: pendente conferência dos termos de uso e de citação. SINAN: dados públicos
+    anonimizados, filtrados por residência no ES; pendente conferência dos termos de redistribuição.'
+periodicidade:
+  fonte: Atualização contínua; o InfoDengue revisa as semanas recentes
+  coleta: 17 6 * * 1
+  status: schedule="17 6 * * 1" (segunda-feira, 06:17 America/Sao_Paulo); DAG criada pausada; dag_run.conf
+    opcional
+  justificativa: Os casos são semanais e cada execução do InfoDengue devolve o histórico inteiro revisado;
+    rodar todo dia só multiplicaria cópias idênticas na Bronze. Hora fora do horário comercial e fora
+    da hora cheia.
+cobertura:
+  territorial: Espírito Santo; referência local com 78 municípios
+  temporal: 'InfoDengue: 2011-01-02 em diante; SINAN: 2011 em diante (início comum da base)'
+classificacao:
+- tabela: bronze/base_dengue_casos/infodengue/ES/execucao=<id>/geocode=<ibge>.csv
+  nivel: interno
+  justificativa: Resposta bruta da API, agregada por município e semana; condições de redistribuição pendentes.
+    Sem publicação externa autorizada nesta ficha.
+- tabela: silver/base_dengue_casos/infodengue/ES/execucao=<id>/casos_semanais.parquet
+  nivel: interno
+  justificativa: Agregado por município e semana, sem identificadores de pessoas; condições de redistribuição
+    pendentes. Sem publicação externa autorizada nesta ficha.
+- tabela: silver/base_dengue_casos/infodengue/ES/execucao=<id>/qualidade_casos.parquet
+  nivel: interno
+  justificativa: Contagens de controle por município; sem identificadores de pessoas.
+- tabela: bronze/base_dengue_casos/sinan/ES/ano=<AAAA>/execucao=<id>/DENGBR<aa>.csv.zip
+  nivel: restrito
+  justificativa: Notificação individual de dengue de todo o país, com campos de residência e saúde por
+    registro. Tratar como dado pessoal até parecer do Encarregado (G-10.1); acesso restrito à operação
+    da base.
+- tabela: silver/base_dengue_casos/sinan/ES/ano=<AAAA>/execucao=<id>/casos_semanais.parquet
+  nivel: interno
+  justificativa: Agregado por município de residência e semana epidemiológica, sem campos individuais.
+    Critério de agregação mínima a declarar com o Encarregado (G-10.2).
+- tabela: silver/base_dengue_casos/sinan/ES/ano=<AAAA>/execucao=<id>/qualidade_casos.parquet
+  nivel: interno
+  justificativa: Contagens de controle por ano e execução; sem identificadores de pessoas.
+- tabela: gold/base_dengue_casos/casos/ES/execucao=<id>/casos_semanal.parquet
+  nivel: interno
+  justificativa: Sem identificadores de pessoas; agregado por município e semana. Condições de redistribuição
+    pendentes. Sem publicação externa autorizada nesta ficha.
+- tabela: gold/base_dengue_casos/casos/ES/execucao=<id>/qualidade_casos.parquet
+  nivel: interno
+  justificativa: Sem identificadores de pessoas; agregado por município e semana. Condições de redistribuição
+    pendentes. Sem publicação externa autorizada nesta ficha.
+- tabela: gold/base_dengue_casos/casos/ES/execucao=<id>/_SUCCESS.json
+  nivel: interno
+  justificativa: Sem identificadores de pessoas; agregado por município e semana. Condições de redistribuição
+    pendentes. Sem publicação externa autorizada nesta ficha.
+tabelas:
+- caminho: bronze/base_dengue_casos/infodengue/ES/execucao=<id>/geocode=<ibge>.csv
+  camada: bronze
+  granularidade: Semana epidemiológica por município, resposta bruta da API
+  chave:
+  - geocode
+  - execucao
+  volume_aproximado: 78 arquivos por execução
+- caminho: silver/base_dengue_casos/infodengue/ES/execucao=<id>/casos_semanais.parquet
+  camada: silver
+  granularidade: Município por semana epidemiológica
+  chave:
+  - geocodigo
+  - data_inicio_se
+  volume_aproximado: cerca de 68 mil linhas (78 municípios, 2010–2026)
+- caminho: bronze/base_dengue_casos/sinan/ES/ano=<AAAA>/execucao=<id>/DENGBR<aa>.csv.zip
+  camada: bronze
+  granularidade: Notificação individual, arquivo nacional do ano
+  chave:
+  - ano
+  - execucao
+  volume_aproximado: um zip por ano, 2000 em diante
+- caminho: silver/base_dengue_casos/sinan/ES/ano=<AAAA>/execucao=<id>/casos_semanais.parquet
+  camada: silver
+  granularidade: Município de residência por semana epidemiológica de início dos sintomas
+  chave:
+  - geocodigo
+  - data_inicio_se
+  - ano_arquivo
+  volume_aproximado: até 78 municípios por semana, um arquivo por ano
+- caminho: silver/base_dengue_casos/infodengue/ES/execucao=<id>/qualidade_casos.parquet
+  camada: silver
+  granularidade: Município por execução
+  chave:
+  - geocodigo
+  - execucao
+  volume_aproximado: 78 registros por execução
+- caminho: silver/base_dengue_casos/sinan/ES/ano=<AAAA>/execucao=<id>/qualidade_casos.parquet
+  camada: silver
+  granularidade: Ano do arquivo por execução
+  chave:
+  - ano_arquivo
+  - execucao
+  volume_aproximado: um registro por ano e execução
+- caminho: gold/base_dengue_casos/casos/ES/execucao=<id>/qualidade_casos.parquet
+  camada: gold
+  granularidade: Ano epidemiológico do estado
+  chave:
+  - ano_epi
+  volume_aproximado: um registro por ano
+- caminho: gold/base_dengue_casos/casos/ES/execucao=<id>/_SUCCESS.json
+  camada: gold
+  granularidade: Manifesto de conclusão de um snapshot de casos
+  chave:
+  - run_id
+  volume_aproximado: um marcador por snapshot concluído
+- caminho: gold/base_dengue_casos/casos/ES/execucao=<id>/casos_semanal.parquet
+  camada: gold
+  granularidade: Nível (estado ou município) por semana epidemiológica
+  chave:
+  - nivel
+  - geocodigo
+  - data_inicio_se
+  volume_aproximado: cerca de 80 séries por cerca de 1.200 semanas
+dicionario: docs/dicionario.md
+qualidade:
+- dimensao: completude
+  regra: 'InfoDengue: 78 municípios por execução, cada um com status e código HTTP em qualidade_casos;
+    alertar quando algum município vier sem registros. SINAN: municípios por ano em qualidade_casos; alertar
+    abaixo de 70 municípios por ano de arquivo'
+  justificativa: O ES tem 78 municípios. O limiar de 70 separa os anos normais (71 a 78 municípios) do
+    arquivo público incompleto de 2020 (31 municípios), que a regra deve acusar.
+- dimensao: conformidade
+  regra: 'Código de município iniciado em 32; semana epidemiológica domingo a sábado com a semana 1 contendo
+    4 de janeiro; casos e notificações não negativos; SINAN: classificação em CON_CLASSI (2000–2006) ou
+    CLASSI_FIN (2007 em diante), provável quando diferente de 5'
+  justificativa: Mesma definição de semana e de caso em todos os anos, para a série ser comparável entre
+    fontes.
+- dimensao: consistencia
+  regra: Comparar anualmente os totais de InfoDengue e SINAN; divergência grande é registrada na ficha
+    e tratada na Gold, nunca corrigida na Silver
+  justificativa: Em 2021 o InfoDengue tem 144 casos no ES contra 15.535 notificações no SINAN, buraco
+    da própria fonte. A Silver preserva o que a fonte entrega.
+- dimensao: rastreabilidade
+  justificativa: Auditar de onde vieram os casos de cada Gold
+  regra: A Gold de casos registra no _SUCCESS.json as execuções do InfoDengue e do SINAN usadas
+dependencias:
+  consome:
+  - base_municipios_brasil
+  consumida_por:
+  - painel_dengue (futuro)
+  infraestrutura:
+  - Airflow com provider Docker e socket do daemon
+  - Imagem base utils-r_duckdb versionada
+  - MinIO existente e as variáveis MINIO_* já padronizadas pelo datalake
+  - Nenhum serviço, volume ou variável própria no stack; sem navegador nesta base
+retencao:
+  bronze: Preservar todas as versões; sem exclusão automática
+  silver: Preservar todas as versões; sem exclusão automática
+  gold: Preservar todos os snapshots; novos resultados exigem ID novo
+  casos:
+    infodengue: 'Proposta pendente de aprovação do gestor: manter as 12 execuções diárias mais recentes
+      e a última de cada mês; nenhuma exclusão automática até a aprovação'
+    sinan: 'Proposta pendente de aprovação do gestor: manter a versão mais recente de cada ano e as anteriores
+      por 24 meses; nenhuma exclusão automática até a aprovação'
+  preservar:
+  - Todos os objetos históricos existentes; nenhuma migração ou eliminação nesta entrega
+consumidores:
+  interno: true
+  parceiros: []
+  publicado: false
+limitacoes_conhecidas:
+- Contato institucional do curador, destinatário de alerta, data da designação formal, termos/licença
+  e admissão institucional pendentes. O owner da DAG e o nome na ficha foram preenchidos em 17/11/2026
+  com o responsável de fato pela base, à espera de designação formal.
+- Silver e Gold publicam também cópia plana no padrão G-6.3 (<camada>/base_dengue_casos/<conteudo>_<AAAAMMDD>.parquet,
+  Silver consolidada em zstd; cópias da Gold reaproveitam os arquivos da execução, com a compressão padrão
+  do DuckDB; versão vigente em ultima_versao.json). As pastas janela=/ano=/execucao= permanecem como área
+  de trabalho e auditoria.
+- 'Gold de casos: queda de mais de 90% de uma semana para outra no total estadual do InfoDengue, a partir
+  de pelo menos 200 casos por semana e durando algumas semanas, é tratada como lacuna da fonte (semana
+  sem dado, fonte lacuna_infodengue; o valor original continua em casos_infodengue). Em 25/11/2026 isso
+  valia para 02/03 a 20/04/2025, quando o InfoDengue caiu de 2.176 para 45 casos no estado enquanto o
+  SINAN seguiu estável. Não se completa com o SINAN, que tem outra escala. Semanas dentro do período do
+  InfoDengue em que mais da metade dos municípios não tem linha também ficam sem dado. Registros do SINAN
+  com data fora de 2000 até hoje (904 na carga de 25/11/2026) são descartados e contados no log.'
+- CSV/JSON Bronze e particionamento janela/execução divergem do padrão literal G-6.3; preservados para
+  imutabilidade e retomada, sem declarar exceção aprovada.
+- Credenciais vêm das variáveis MINIO_* do ambiente do Airflow; desde 17/11/2026 a base não lê arquivo
+  de segredo montado. Gestão por cofre e titular nominal devem ser definidas no ambiente de implantação.
+- Bloqueio por inventário não é transação S3; não executar gravadores externos concorrentes no mesmo ID.
+- 'InfoDengue vem praticamente vazio em 2021 na própria fonte (144 casos no ES; em Vitória, 14, todos
+  nas semanas 50 a 52). Decisão adotada: SINAN (notificações) em 2021, InfoDengue como série principal
+  de 2010 em diante e SINAN como validação.'
+- Os arquivos públicos do SINAN estão incompletos em 2014, 2015, 2020 e a partir de 2022; causa a investigar.
+  Em 2020 só 31 municípios aparecem.
+- O SINAN Bronze contém registros individuais de todo o país; a base não os publica nem os consome fora
+  da Silver agregada. Classificação como dado pessoal e critério de agregação mínima dependem de parecer
+  do Encarregado.
+- A referência municipal usa a cópia local controle/municipios_ibge.csv (78 municípios com código IBGE);
+  após a entrega passa a consumir a Silver da base_municipios_brasil.
+- Base separada de base_dengue_trends em 08/12/2026. Casos reais não dependem do Google Trends; a comparação
+  entre as duas séries será feita no painel_dengue.
+historico:
+- data: '2026-11-24'
+  tipo: ampliacao_de_fontes
+  descricao: Inclusão de InfoDengue e SINAN com os mesmos três estágios (um script por etapa para as três
+    fontes); layout do MinIO por fonte e recorte; Gold municipal publicada; histórico do Trends coletado
+    de 2010-11-25 a 2026-11-14 (48 janelas, 5.834 dias, um componente de escala).
+- data: '2026-11-24'
+  tipo: decisao_de_projeto
+  descricao: 'Decisões adotadas: histórico do Trends a partir de 2010-11-25 e uso do SINAN (notificações)
+    em 2021, porque o InfoDengue não tem dado desse ano na fonte.'
+- data: '2026-11-25'
+  tipo: nova_gold
+  descricao: 'Gold de casos e associação com o Trends (casos_trends_semanal_v1): painel semanal estado
+    e municípios, correlação por defasagem e resumo por ano, em Parquet, para alimentar a visualização.'
+- data: '2026-11-25'
+  tipo: layout_g63
+  descricao: Cópias planas de Silver e Gold (<conteudo>_<AAAAMMDD>.parquet) com ultima_versao.json por
+    camada, conforme G-6.3; Bronze segue particionado, pendente de aceite do gestor.
+- data: '2026-12-01'
+  tipo: decisao_de_projeto
+  descricao: Início da base em 2011-01-01 (melhoria de atribuição geográfica do Google Trends, aplicada
+    retroativamente). Apagados do Bronze e da Silver a janela 2010-11-25_2011-07-22 e o SINAN de 2000
+    a 2010 (50 objetos); coleta e Gold passam a recusar datas anteriores. Mudanças de coleta do Google
+    em 2016 e 2022 marcadas na coluna regime_google, sem correção da série.
+- data: '2026-12-08'
+  tipo: separacao_de_bases
+  descricao: Separação de base_dengue_casos em base_dengue_trends e base_dengue_casos (esta). Prefixos
+    MinIO, DAG, imagens e scripts renomeados; imagem de coleta sem navegador; Gold de casos passa a conter
+    só casos. Dados existentes copiados para os novos prefixos, sem apagar os antigos.
